@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大一音樂系｜重量訓練課堂練習紀錄</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Inter 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂滑桿樣式，提升手機觸控體驗 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.35rem;
+            height: 1.35rem;
+            border-radius: 9999px;
+            background: #4f46e5;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            margin-top: -0.425rem;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        /* 隱藏數字輸入框預設上下箭頭以節省手機空間 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-16">
+
+    <!-- 頂部浮動 Toast 提示訊息框 (取代 alert) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+    <!-- 頂部標題與 F.I.T.T. 原則橫幅 -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold tracking-wide mb-2">
+                        <span>🎵 音樂人專屬肌力與體能</span>
+                        <span>•</span>
+                        <span>初學重量訓練課堂紀錄</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                        大一音樂系｜重量訓練課堂練習紀錄
+                    </h1>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <button type="button" onclick="openSheetSettingsModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs sm:text-sm font-bold border border-emerald-400/30 transition flex items-center gap-1.5">
+                        <span id="header-sheet-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span>📊 Google 試算表設定</span>
+                    </button>
+                    <button type="button" onclick="scrollToRecords()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition flex items-center gap-1.5">
+                        <span>📋 查看本機紀錄</span>
+                        <span id="header-record-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- F.I.T.T. 訓練原則精簡提示列 -->
+            <div class="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
+                <div class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-900/40">
+                    <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 font-black text-xs shrink-0">F 頻率</span>
+                    <div class="text-xs sm:text-sm">
+                        <div class="font-bold text-white">每週 2-3 次</div>
+                        <div class="text-slate-300 text-xs">規律刺激與恢復</div>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-900/40">
+                    <span class="px-2 py-0.5 rounded-lg bg-rose-500 text-white font-black text-xs shrink-0">I 強度</span>
+                    <div class="text-xs sm:text-sm">
+                        <div class="font-bold text-white">RPE 6-8</div>
+                        <div class="text-slate-300 text-xs">最後 2 下微酸不代償</div>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-900/40">
+                    <span class="px-2 py-0.5 rounded-lg bg-sky-500 text-slate-950 font-black text-xs shrink-0">T 時間</span>
+                    <div class="text-xs sm:text-sm">
+                        <div class="font-bold text-white">每次 45-60 分鐘</div>
+                        <div class="text-slate-300 text-xs">含暖身與靜態伸展</div>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-900/40">
+                    <span class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs shrink-0">T 類型</span>
+                    <div class="text-xs sm:text-sm">
+                        <div class="font-bold text-white">8-12 下 × 3 組</div>
+                        <div class="text-slate-300 text-xs">全身性肌力與穩定訓練</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- 區塊 1：學生基本資料 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-black">1</span>
+                    學生基本資料
+                </h2>
+                <span id="editing-indicator" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                    ✏️ 正在編輯既有紀錄
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="student-id" class="block text-xs font-bold text-slate-600 mb-1.5">學號 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="student-id" placeholder="41130001" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm font-semibold text-slate-900 transition">
+                    </div>
+                    <div>
+                        <label for="student-name" class="block text-xs font-bold text-slate-600 mb-1.5">姓名 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="student-name" placeholder="請輸入姓名" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm font-semibold text-slate-900 transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="student-instrument" class="block text-xs font-bold text-slate-600 mb-1.5">主修樂器</label>
+                    <select id="student-instrument" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm font-semibold text-slate-900 transition">
+                        <option value="鋼琴/鍵盤">鋼琴/鍵盤</option>
+                        <option value="小提琴/中提琴">小提琴/中提琴</option>
+                        <option value="大提琴/低音提琴">大提琴/低音提琴</option>
+                        <option value="長笛/單簧管/雙簧管">長笛/單簧管/雙簧管</option>
+                        <option value="銅管樂器">銅管樂器</option>
+                        <option value="聲樂">聲樂</option>
+                        <option value="打擊樂">打擊樂</option>
+                        <option value="國樂/其他">國樂/其他</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="student-spotter" class="block text-xs font-bold text-slate-600 mb-1.5">確保者（Spotter）</label>
+                    <input type="text" id="student-spotter" placeholder="同組確保同學姓名，如無可填「無」" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm font-semibold text-slate-900 transition">
+                </div>
+                <div>
+                    <label for="workout-date" class="block text-xs font-bold text-slate-600 mb-1.5">訓練日期</label>
+                    <input type="date" id="workout-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm font-semibold text-slate-900 transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2：十大重訓動作實作紀錄 -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-black">2</span>
+                    十大重訓動作實作紀錄
+                </h2>
+                <div class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                    💡 提示：上下肢動作填寫 <strong>重量(kg)</strong> 與 <strong>次數(下)</strong>；核心穩定器械僅填寫 <strong>次數(下)</strong>
+                </div>
+            </div>
+
+            <!-- 分類篩選頁籤 -->
+            <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/90" role="tablist">
+                <button type="button" onclick="switchCategoryTab('all')" data-tab="all" class="cat-tab active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+                    全部動作 (10)
+                </button>
+                <button type="button" onclick="switchCategoryTab('upper')" data-tab="upper" class="cat-tab flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                    1. 上肢肌力 (5)
+                </button>
+                <button type="button" onclick="switchCategoryTab('lower')" data-tab="lower" class="cat-tab flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                    2. 下肢肌力 (3)
+                </button>
+                <button type="button" onclick="switchCategoryTab('core')" data-tab="core" class="cat-tab flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                    3. 核心與全身穩定 (2)
+                </button>
+            </div>
+
+            <!-- 三大分類動作容器 -->
+            <div id="exercises-container" class="space-y-6"></div>
+        </section>
+
+        <!-- 區塊 3：課後伸展與自覺強度評估 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-black">3</span>
+                課後重點伸展與自覺回饋
+            </h2>
+
+            <!-- 課後伸展檢核 -->
+            <div>
+                <div class="text-xs font-bold text-slate-600 mb-2.5">課後靜態伸展完成項目（每個動作停留 30-45 秒）：</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/50 cursor-pointer transition select-none">
+                        <input type="checkbox" name="stretch" value="前臂屈肌與伸肌伸展" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <div>
+                            <div class="text-sm font-bold text-slate-800">前臂屈肌與伸肌伸展</div>
+                            <div class="text-xs text-slate-500">舒緩按弦、敲鍵盤、握弓緊繃</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/50 cursor-pointer transition select-none">
+                        <input type="checkbox" name="stretch" value="胸大肌伸展" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <div>
+                            <div class="text-sm font-bold text-slate-800">胸大肌伸展</div>
+                            <div class="text-xs text-slate-500">打開內扣肩膀，改善圓肩姿勢</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/50 cursor-pointer transition select-none">
+                        <input type="checkbox" name="stretch" value="上斜方肌與提肩胛肌伸展" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <div>
+                            <div class="text-sm font-bold text-slate-800">上斜方肌與提肩胛肌伸展</div>
+                            <div class="text-xs text-slate-500">釋放肩頸壓力與夾琴疲勞</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/50 cursor-pointer transition select-none">
+                        <input type="checkbox" name="stretch" value="低弓箭步髖屈肌伸展" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <div>
+                            <div class="text-sm font-bold text-slate-800">低弓箭步髖屈肌伸展</div>
+                            <div class="text-xs text-slate-500">伸展久坐縮短的髂腰肌，減輕腰痠</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 整體自覺用力係數 RPE 滑桿 -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                    <label for="overall-rpe" class="text-sm font-extrabold text-slate-800">
+                        整體自覺用力係數（Session RPE）
+                    </label>
+                    <span id="overall-rpe-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start">
+                        RPE 7 — 理想訓練區間（微酸流汗、動作穩定）
+                    </span>
+                </div>
+                <input type="range" id="overall-rpe" min="1" max="10" value="7" oninput="updateOverallRpeDisplay(this.value)" class="w-full my-2">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-400 px-1">
+                    <span>1 非常輕鬆</span>
+                    <span>4 輕度熱身</span>
+                    <span class="text-emerald-600 font-bold">6-8 理想區間</span>
+                    <span>10 極度力竭</span>
+                </div>
+            </div>
+
+            <!-- 課堂心得 / 身體回饋 -->
+            <div>
+                <label for="session-notes" class="block text-xs font-bold text-slate-600 mb-1.5">課堂心得 / 身體感受回饋（選填）</label>
+                <textarea id="session-notes" rows="2" placeholder="例如：今天滑輪下拉比較能感覺到背肌發力，做完肩膀放鬆很多！" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm text-slate-800 transition"></textarea>
+            </div>
+
+            <!-- 主要提交與重設操作列 -->
+            <div class="pt-2 space-y-2.5">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" id="submit-sheet-btn" onclick="saveAndUploadWorkoutRecord()" class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                        <span>☁️ 儲存並上傳至 Google Sheet</span>
+                    </button>
+                    <button type="button" onclick="resetForm()" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        重置表單
+                    </button>
+                </div>
+                <div id="sheet-status-banner" class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                    <span id="sheet-status-text">⚠️ 尚未綁定 Google 試算表網址，目前僅會儲存在本機瀏覽器。</span>
+                    <button type="button" onclick="openSheetSettingsModal()" class="font-extrabold underline hover:text-amber-950 shrink-0">立即設定</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 4：全班課堂練習紀錄總覽與匯出 -->
+        <section id="records-section" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-black">4</span>
+                        已儲存課堂紀錄與 Google 試算表同步狀態
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">學生送出時會自動上傳至教師的 Google 試算表；若遇網路不穩可點擊單筆「重新上傳至試算表」補傳。</p>
+                </div>
+
+                <!-- 教師工具列：匯出 CSV 與 兩段式清空確認 -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="exportAllRecordsCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                        <span>📥 備份匯出 CSV</span>
+                    </button>
+                    <button type="button" id="clear-all-btn" onclick="handleClearAllClick()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition">
+                        🗑️ 清空本機紀錄
+                    </button>
+                </div>
+            </div>
+
+            <!-- 即時統計摘要儀表板 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs font-bold text-slate-500">已繳交人數</div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-total-students" class="text-2xl font-black text-indigo-600">0</span>
+                        <span class="text-xs font-semibold text-slate-400">/ 28 人</span>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs font-bold text-slate-500">全班平均 RPE</div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-avg-rpe" class="text-2xl font-black text-emerald-600">-</span>
+                        <span class="text-xs font-semibold text-slate-400">/ 10</span>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs font-bold text-slate-500">平均完成動作數</div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-avg-exercises" class="text-2xl font-black text-amber-600">-</span>
+                        <span class="text-xs font-semibold text-slate-400">/ 10 項</span>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs font-bold text-slate-500">課後伸展達成率</div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-stretch-rate" class="text-2xl font-black text-slate-800">-</span>
+                        <span class="text-xs font-semibold text-slate-400">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 搜尋篩選列 -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <input type="text" id="record-search" oninput="renderRecordsList()" placeholder="🔍 搜尋學號、姓名、主修樂器或確保者..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 text-sm">
+            </div>
+
+            <!-- 學生紀錄卡片列表 -->
+            <div id="records-list" class="space-y-4"></div>
+        </section>
+    </main>
+
+    <!-- Google Sheets 串接設定 Modal 視窗 -->
+    <div id="sheet-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📊</span>
+                    <h3 class="text-base sm:text-lg font-extrabold">Google Sheets 試算表直傳設定</h3>
+                </div>
+                <button type="button" onclick="closeSheetSettingsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold transition">✕</button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-sm">
+                <!-- 網址輸入區 -->
+                <div class="space-y-2">
+                    <label for="gas-webhook-url" class="block text-xs font-extrabold text-slate-700">
+                        Google Apps Script 網路應用程式網址（Web App URL）
+                    </label>
+                    <input type="url" id="gas-webhook-url" placeholder="https://script.google.com/macros/s/xxxxxx/exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-xs sm:text-sm font-mono text-slate-800">
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="saveGasWebhookUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">
+                            💾 儲存試算表網址
+                        </button>
+                        <button type="button" onclick="copyShareableLinkWithUrl()" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold transition">
+                            🔗 複製「已自動綁定網址」的學生共用連結
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500">💡 教師設定好網址後，點擊「複製學生共用連結」傳給全班，學生點開網頁即自動綁定同一份試算表，無需重複設定！</p>
+                </div>
+
+                <!-- 教師設定步驟教學 -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="font-extrabold text-slate-900 text-xs sm:text-sm">🛠️ 教師 3 分鐘建立 Google 試算表接收端步驟：</div>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                        <li>開啟一個新的 <strong>Google 試算表</strong>，點擊上方選單 <strong>「擴充功能」→「Apps Script」</strong>。</li>
+                        <li>將編輯器內預設程式碼全選刪除，貼上下方的接收程式碼並按 <strong>Ctrl+S 儲存</strong>。</li>
+                        <li>點擊右上角 <strong>「部署」→「新增部署作業」</strong>，類型選取 <strong>「網頁應用程式」</strong>。</li>
+                        <li>執行身分選 <strong>「我」</strong>，誰可以存取務必選 <strong>「所有人」</strong>，點擊部署並授權後，複製產生的 <strong>網頁應用程式網址（/exec 結尾）</strong> 貼回上方欄位即可。</li>
+                    </ol>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold text-slate-600">Google Apps Script 接收程式碼（會自動建立表頭欄位）：</span>
+                            <button type="button" onclick="copyGasScriptCode()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                                📋 複製程式碼
+                            </button>
+                        </div>
+                        <pre id="gas-script-template" class="p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto leading-relaxed select-all">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "上課日期", "上傳時間", "學號", "姓名", "主修樂器", "確保者",
+      "整體RPE", "完成動作數",
+      "二頭彎舉_明細", "二頭彎舉_總量(kg)",
+      "肩推_明細", "肩推_總量(kg)",
+      "握推_明細", "握推_總量(kg)",
+      "滑輪下拉_明細", "滑輪下拉_總量(kg)",
+      "三頭肌_明細", "三頭肌_總量(kg)",
+      "深蹲_明細", "深蹲_總量(kg)",
+      "股四頭肌器械_明細", "股四頭肌器械_總量(kg)",
+      "二頭肌器械_明細", "二頭肌器械_總量(kg)",
+      "腹肌器械_明細", "腹肌器械_總次數",
+      "背肌器械_明細", "背肌器械_總次數",
+      "上下肢總訓練量(kg)", "課後伸展項目", "課堂心得回饋"
+    ]);
+  }
+  sheet.appendRow(data.row);
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 十大動作資料庫定義（依三大肌群分類）
+        // ==========================================
+        const CATEGORIES = [
+            {
+                id: 'upper',
+                title: '1. 上肢肌力',
+                subtitle: '強化推拉平衡與手臂肌耐力，改善演奏圓肩與肩頸疲勞',
+                badgeBg: 'bg-indigo-600',
+                headerBg: 'bg-indigo-50/80 border-indigo-200',
+                accentText: 'text-indigo-700'
+            },
+            {
+                id: 'lower',
+                title: '2. 下肢肌力',
+                subtitle: '建立站姿演奏與踩踏板的下盤穩定度，提升全身基礎肌力',
+                badgeBg: 'bg-amber-600',
+                headerBg: 'bg-amber-50/80 border-amber-200',
+                accentText: 'text-amber-800'
+            },
+            {
+                id: 'core',
+                title: '3. 核心與全身穩定',
+                subtitle: '強化深層軀幹穩定肌群，保護久坐練琴或久站演出的脊椎（無須負重公斤數）',
+                badgeBg: 'bg-emerald-600',
+                headerBg: 'bg-emerald-50/80 border-emerald-200',
+                accentText: 'text-emerald-800'
+            }
+        ];
+
+        const EXERCISES = [
+            // 1. 上肢肌力 (5項)
+            {
+                id: 'bicep_curl',
+                category: 'upper',
+                name: '二頭彎舉',
+                subName: 'Bicep Curl',
+                hasWeight: true,
+                defaultWeight: 3,
+                defaultReps: 10,
+                cue: '大臂貼緊身體兩側不晃動，吐氣屈肘舉起、吸氣緩慢下放，避免聳肩代償。'
+            },
+            {
+                id: 'shoulder_press',
+                category: 'upper',
+                name: '肩推',
+                subName: 'Shoulder Press',
+                hasWeight: true,
+                defaultWeight: 3,
+                defaultReps: 10,
+                cue: '核心收緊、肋骨下壓不挺腰，吐氣垂直上推至手肘微彎，保持肩膀下沉遠離耳朵。'
+            },
+            {
+                id: 'bench_press',
+                category: 'upper',
+                name: '握推',
+                subName: 'Bench / Chest Press',
+                hasWeight: true,
+                defaultWeight: 5,
+                defaultReps: 10,
+                cue: '肩胛骨微收貼穩椅背，手肘與軀幹呈約45度，吐氣推起、吸氣有控制地回到胸線旁。'
+            },
+            {
+                id: 'lat_pulldown',
+                category: 'upper',
+                name: '滑輪下拉',
+                subName: 'Lat Pulldown',
+                hasWeight: true,
+                defaultWeight: 15,
+                defaultReps: 10,
+                cue: '挺胸沉肩，吐氣時用背肌帶動手肘向下拉至鎖骨上方，感受肩胛骨向內夾緊。'
+            },
+            {
+                id: 'triceps_ext',
+                category: 'upper',
+                name: '三頭肌',
+                subName: 'Triceps Extension / Pushdown',
+                hasWeight: true,
+                defaultWeight: 5,
+                defaultReps: 10,
+                cue: '固定手肘位置不動，吐氣伸直前臂感受手臂後側發力，吸氣緩慢回放至90度。'
+            },
+
+            // 2. 下肢肌力 (3項)
+            {
+                id: 'squat',
+                category: 'lower',
+                name: '深蹲',
+                subName: 'Squat',
+                hasWeight: true,
+                defaultWeight: 4,
+                defaultReps: 10,
+                cue: '雙腳與肩同寬、腳尖微朝外，臀部向後坐下蹲，膝蓋對準第二、三腳趾方向不內夾。'
+            },
+            {
+                id: 'leg_extension',
+                category: 'lower',
+                name: '股四頭肌器械',
+                subName: 'Leg Extension Machine',
+                hasWeight: true,
+                defaultWeight: 15,
+                defaultReps: 10,
+                cue: '膝關節對齊器械轉軸，背部貼緊椅背，吐氣將小腿向上踢直、頂峰停留1秒再緩慢下放。'
+            },
+            {
+                id: 'leg_curl',
+                category: 'lower',
+                name: '二頭肌器械',
+                subName: 'Leg Curl Machine',
+                hasWeight: true,
+                defaultWeight: 15,
+                defaultReps: 10,
+                cue: '調整靠墊貼合腳踝上方，核心微收固定骨盆，吐氣屈膝往後勾起、感受大腿後側收縮。'
+            },
+
+            // 3. 核心與全身穩定 (2項 - 無公斤數欄位)
+            {
+                id: 'ab_machine',
+                category: 'core',
+                name: '腹肌器械',
+                subName: 'Abdominal Machine',
+                hasWeight: false,
+                defaultReps: 12,
+                cue: '雙手輕扶握把不借力拉扯，吐氣時腹部捲曲帶動胸口靠近骨盆，吸氣緩慢還原保持張力。'
+            },
+            {
+                id: 'back_machine',
+                category: 'core',
+                name: '背肌器械',
+                subName: 'Back Extension Machine',
+                hasWeight: false,
+                defaultReps: 12,
+                cue: '骨盆穩固貼住靠墊，保持脊椎中立不圓背，吐氣由下背與臀肌發力向後伸展至身體呈直線。'
+            }
+        ];
+
+        const STORAGE_KEY = 'music_dept_strength_records_v3';
+        const SHEET_URL_STORAGE_KEY = 'music_dept_gas_webhook_url_v1';
+        let activeCategory = 'all';
+        let editingRecordId = null;
+        let clearConfirmTimer = null;
+        let clearConfirmArmed = false;
+
+        // ==========================================
+        // 2. 初始化頁面與渲染十大動作卡片
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initSheetUrlFromParamsOrStorage();
+            setTodayDate();
+            renderExerciseSections();
+            renderRecordsList();
+            updateDashboardStats();
+        });
+
+        function initSheetUrlFromParamsOrStorage() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlFromParam = params.get('sheetUrl');
+                if (urlFromParam && urlFromParam.startsWith('https://script.google.com/')) {
+                    localStorage.setItem(SHEET_URL_STORAGE_KEY, urlFromParam);
+                }
+            } catch (e) {
+                console.warn('無法解析網址參數:', e);
+            }
+            updateSheetStatusUI();
+        }
+
+        function getGasWebhookUrl() {
+            try {
+                return (localStorage.getItem(SHEET_URL_STORAGE_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function updateSheetStatusUI() {
+            const url = getGasWebhookUrl();
+            const dot = document.getElementById('header-sheet-dot');
+            const banner = document.getElementById('sheet-status-banner');
+            const statusText = document.getElementById('sheet-status-text');
+            const urlInput = document.getElementById('gas-webhook-url');
+            if (urlInput) urlInput.value = url;
+
+            if (url) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                if (banner) banner.className = 'flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800';
+                if (statusText) statusText.textContent = '✅ 已連線至教師 Google 試算表，送出後將自動寫入雲端！';
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                if (banner) banner.className = 'flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800';
+                if (statusText) statusText.textContent = '⚠️ 尚未綁定 Google 試算表網址，目前僅會儲存在本機瀏覽器。';
+            }
+        }
+
+        function openSheetSettingsModal() {
+            updateSheetStatusUI();
+            const modal = document.getElementById('sheet-settings-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSheetSettingsModal() {
+            const modal = document.getElementById('sheet-settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveGasWebhookUrl() {
+            const input = document.getElementById('gas-webhook-url');
+            const val = (input ? input.value : '').trim();
+            if (val && !val.startsWith('https://script.google.com/')) {
+                showToast('請輸入正確的 Google Apps Script 網址（https://script.google.com/...）', 'error');
+                return;
+            }
+            localStorage.setItem(SHEET_URL_STORAGE_KEY, val);
+            updateSheetStatusUI();
+            closeSheetSettingsModal();
+            showToast(val ? '已成功儲存 Google 試算表串接網址！' : '已清除 Google 試算表網址', 'success');
+        }
+
+        function copyGasScriptCode() {
+            const pre = document.getElementById('gas-script-template');
+            if (!pre) return;
+            fallbackCopyText(pre.textContent, '已複製 Apps Script 程式碼！請貼入 Google 試算表擴充功能中');
+        }
+
+        function copyShareableLinkWithUrl() {
+            const url = (document.getElementById('gas-webhook-url').value || '').trim();
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                showToast('請先在上方輸入有效的 Apps Script 網址！', 'warning');
+                return;
+            }
+            localStorage.setItem(SHEET_URL_STORAGE_KEY, url);
+            updateSheetStatusUI();
+
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = `${baseUrl}?sheetUrl=${encodeURIComponent(url)}`;
+            fallbackCopyText(shareUrl, '已複製「自動綁定試算表」的學生專用網址！');
+        }
+
+        function setTodayDate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const dateInput = document.getElementById('workout-date');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+        }
+
+        function renderExerciseSections() {
+            const container = document.getElementById('exercises-container');
+            if (!container) return;
+
+            container.innerHTML = CATEGORIES.map(cat => {
+                const catExercises = EXERCISES.filter(ex => ex.category === cat.id);
+                const cardsHtml = catExercises.map((ex, idx) => renderExerciseCard(ex, idx + 1)).join('');
+
+                return `
+                    <div data-cat-section="${cat.id}" class="category-section space-y-3">
+                        <div class="p-4 rounded-2xl border ${cat.headerBg} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg ${cat.badgeBg} text-white text-xs font-extrabold">${cat.title}</span>
+                                    <span class="text-xs font-bold ${cat.accentText}">共 ${catExercises.length} 項動作</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">${cat.subtitle}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            EXERCISES.forEach(ex => updateExerciseSummary(ex.id));
+        }
+
+        function renderExerciseCard(ex, indexNum) {
+            const setsHtml = [1, 2, 3].map(setNum => {
+                if (ex.hasWeight) {
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span class="text-xs font-extrabold text-slate-500 w-11 shrink-0">第 ${setNum} 組</span>
+                            <div class="flex items-center gap-1.5 flex-1">
+                                <input type="number" step="0.5" min="0" id="${ex.id}-s${setNum}-w" value="${ex.defaultWeight}"
+                                    oninput="updateExerciseSummary('${ex.id}')"
+                                    aria-label="${ex.name}第${setNum}組重量"
+                                    class="w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-center text-sm font-extrabold text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200">
+                                <span class="text-xs font-bold text-slate-400 shrink-0">kg</span>
+                            </div>
+                            <span class="text-slate-300 font-bold">×</span>
+                            <div class="flex items-center gap-1.5 flex-1">
+                                <input type="number" step="1" min="0" id="${ex.id}-s${setNum}-r" value="${ex.defaultReps}"
+                                    oninput="updateExerciseSummary('${ex.id}')"
+                                    aria-label="${ex.name}第${setNum}組次數"
+                                    class="w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-center text-sm font-extrabold text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-200">
+                                <span class="text-xs font-bold text-slate-400 shrink-0">下</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-emerald-50/40 border border-emerald-200/70">
+                            <span class="text-xs font-extrabold text-slate-600 w-12 shrink-0">第 ${setNum} 組</span>
+                            <div class="flex items-center gap-2 flex-1 max-w-[180px]">
+                                <input type="number" step="1" min="0" id="${ex.id}-s${setNum}-r" value="${ex.defaultReps}"
+                                    oninput="updateExerciseSummary('${ex.id}')"
+                                    aria-label="${ex.name}第${setNum}組次數"
+                                    class="w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-center text-sm font-extrabold text-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200">
+                                <span class="text-xs font-bold text-slate-500 shrink-0">下</span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-emerald-700">核心穩定組</span>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            const quickActionHtml = ex.hasWeight
+                ? `<button type="button" onclick="syncFirstSetToAll('${ex.id}', true)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">第1組套用至3組</button>`
+                : `<button type="button" onclick="syncFirstSetToAll('${ex.id}', false)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">第1組次數套用至3組</button>`;
+
+            return `
+                <article id="card-${ex.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">#${indexNum}</span>
+                                    <h3 class="text-base font-black text-slate-900">${ex.name}</h3>
+                                    <span class="text-xs font-medium text-slate-400">${ex.subName}</span>
+                                </div>
+                            </div>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/70 cursor-pointer select-none transition shrink-0">
+                                <input type="checkbox" id="${ex.id}-done" checked onchange="toggleCardDoneState('${ex.id}')" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-xs font-extrabold text-slate-700">已完成</span>
+                            </label>
+                        </div>
+
+                        <p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100 mb-3 leading-relaxed">
+                            <span class="font-bold text-slate-700">要領：</span>${ex.cue}
+                        </p>
+
+                        <div class="space-y-2 mb-3">
+                            ${setsHtml}
+                        </div>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1">
+                            <span class="text-[11px] font-bold text-slate-400 mr-0.5">快選次數:</span>
+                            <button type="button" onclick="setAllReps('${ex.id}', 8)" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">8下</button>
+                            <button type="button" onclick="setAllReps('${ex.id}', 10)" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">10下</button>
+                            <button type="button" onclick="setAllReps('${ex.id}', 12)" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">12下</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${quickActionHtml}
+                            <span id="${ex.id}-summary" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg"></span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        // ==========================================
+        // 3. 互動控制：分頁切換、組數快選、RPE 更新
+        // ==========================================
+        function switchCategoryTab(categoryId) {
+            activeCategory = categoryId;
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === categoryId;
+                if (isTarget) {
+                    btn.className = 'cat-tab active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'cat-tab flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+
+            document.querySelectorAll('.category-section').forEach(sec => {
+                const secCat = sec.getAttribute('data-cat-section');
+                if (categoryId === 'all' || secCat === categoryId) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+        }
+
+        function setAllReps(exId, repsVal) {
+            [1, 2, 3].forEach(s => {
+                const rInput = document.getElementById(`${exId}-s${s}-r`);
+                if (rInput) rInput.value = repsVal;
+            });
+            updateExerciseSummary(exId);
+            showToast(`已將三組次數設為 ${repsVal} 下`, 'info');
+        }
+
+        function syncFirstSetToAll(exId, hasWeight) {
+            const r1 = document.getElementById(`${exId}-s1-r`).value;
+            [2, 3].forEach(s => {
+                document.getElementById(`${exId}-s${s}-r`).value = r1;
+            });
+            if (hasWeight) {
+                const w1 = document.getElementById(`${exId}-s1-w`).value;
+                [2, 3].forEach(s => {
+                    document.getElementById(`${exId}-s${s}-w`).value = w1;
+                });
+            }
+            updateExerciseSummary(exId);
+            showToast('已將第 1 組數值同步套用至第 2、3 組', 'info');
+        }
+
+        function toggleCardDoneState(exId) {
+            const checkbox = document.getElementById(`${exId}-done`);
+            const card = document.getElementById(`card-${exId}`);
+            if (!checkbox || !card) return;
+            if (checkbox.checked) {
+                card.classList.remove('opacity-60', 'bg-slate-50');
+                card.classList.add('bg-white');
+            } else {
+                card.classList.remove('bg-white');
+                card.classList.add('opacity-60', 'bg-slate-50');
+            }
+        }
+
+        function updateExerciseSummary(exId) {
+            const ex = EXERCISES.find(item => item.id === exId);
+            const badge = document.getElementById(`${exId}-summary`);
+            if (!ex || !badge) return;
+
+            let totalReps = 0;
+            let totalVolume = 0;
+
+            [1, 2, 3].forEach(s => {
+                const reps = Math.max(0, parseInt(document.getElementById(`${exId}-s${s}-r`).value, 10) || 0);
+                totalReps += reps;
+                if (ex.hasWeight) {
+                    const weight = Math.max(0, parseFloat(document.getElementById(`${exId}-s${s}-w`).value) || 0);
+                    totalVolume += weight * reps;
+                }
+            });
+
+            if (ex.hasWeight) {
+                const roundedVol = Math.round(totalVolume * 10) / 10;
+                badge.textContent = `總訓練量 ${roundedVol} kg`;
+            } else {
+                badge.textContent = `總次數 ${totalReps} 下`;
+                badge.className = 'text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg';
+            }
+        }
+
+        function updateOverallRpeDisplay(val) {
+            const rpe = Number(val);
+            const badge = document.getElementById('overall-rpe-badge');
+            if (!badge) return;
+
+            if (rpe <= 4) {
+                badge.textContent = `RPE ${rpe} — 偏輕鬆（適合暖身或技術熟悉）`;
+                badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 border border-sky-200 self-start';
+            } else if (rpe === 5) {
+                badge.textContent = `RPE ${rpe} — 輕中強度（動作流暢、尚有餘裕）`;
+                badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 border border-teal-200 self-start';
+            } else if (rpe >= 6 && rpe <= 8) {
+                badge.textContent = `RPE ${rpe} — 理想訓練區間（微酸流汗、動作穩定）`;
+                badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start';
+            } else {
+                badge.textContent = `RPE ${rpe} — 高強度接近力竭（留意是否聳肩或代償）`;
+                badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-200 self-start';
+            }
+        }
+
+        // ==========================================
+        // 4. 資料儲存、Google Sheets 上傳、編輯、刪除
+        // ==========================================
+        function getSavedRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                console.error('讀取紀錄失敗:', err);
+                return [];
+            }
+        }
+
+        function setSavedRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (err) {
+                console.error('寫入紀錄失敗:', err);
+                showToast('瀏覽器儲存空間不足，無法保存紀錄', 'error');
+            }
+        }
+
+        // 將單筆紀錄轉換為試算表一列（Row）陣列格式
+        function buildSheetRowArray(rec) {
+            let grandVolume = 0;
+            const exCols = [];
+
+            EXERCISES.forEach(ex => {
+                const d = rec.exercises[ex.id];
+                if (d && d.done) {
+                    if (ex.hasWeight) {
+                        const detail = d.sets.map(s => `${s.weight}kg×${s.reps}下`).join(' / ');
+                        grandVolume += d.totalVolume;
+                        exCols.push(detail, d.totalVolume);
+                    } else {
+                        const detail = d.sets.map(s => `${s.reps}下`).join(' / ');
+                        exCols.push(detail, d.totalReps);
+                    }
+                } else {
+                    exCols.push('未操作', 0);
+                }
+            });
+
+            return [
+                rec.date,
+                rec.savedTime || '',
+                rec.studentId,
+                rec.name,
+                rec.instrument,
+                rec.spotter || '無',
+                rec.overallRpe,
+                `${rec.completedCount}/10`,
+                ...exCols,
+                Math.round(grandVolume * 10) / 10,
+                (rec.stretches || []).join(' / '),
+                rec.notes || ''
+            ];
+        }
+
+        // 傳送資料至 Google Apps Script Web App
+        async function postRecordToGoogleSheet(recordObj) {
+            const webhookUrl = getGasWebhookUrl();
+            if (!webhookUrl) return { ok: false, reason: 'no_url' };
+
+            const payload = {
+                recordId: recordObj.id,
+                row: buildSheetRowArray(recordObj)
+            };
+
+            try {
+                // 使用 text/plain 與 no-cors 模式以相容 Google Apps Script 跨網域寫入
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                return { ok: true };
+            } catch (err) {
+                console.error('上傳 Google Sheet 失敗:', err);
+                return { ok: false, reason: 'network_error' };
+            }
+        }
+
+        async function saveAndUploadWorkoutRecord() {
+            const studentId = document.getElementById('student-id').value.trim();
+            const studentName = document.getElementById('student-name').value.trim();
+            const instrument = document.getElementById('student-instrument').value;
+            const spotter = document.getElementById('student-spotter').value.trim() || '無';
+            const date = document.getElementById('workout-date').value;
+            const overallRpe = Number(document.getElementById('overall-rpe').value) || 7;
+            const notes = document.getElementById('session-notes').value.trim();
+
+            if (!studentId || !studentName) {
+                showToast('請填寫「學號」與「姓名」後再送出紀錄！', 'error');
+                if (!studentId) document.getElementById('student-id').focus();
+                else document.getElementById('student-name').focus();
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-sheet-btn');
+            const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span>⏳ 正在儲存並上傳至 Google Sheet...</span>';
+            }
+
+            const exercisesResult = {};
+            let completedCount = 0;
+            let totalVolumeAll = 0;
+
+            EXERCISES.forEach(ex => {
+                const isDone = document.getElementById(`${ex.id}-done`).checked;
+                if (isDone) completedCount++;
+
+                const sets = [1, 2, 3].map(s => {
+                    const reps = Math.max(0, parseInt(document.getElementById(`${ex.id}-s${s}-r`).value, 10) || 0);
+                    if (ex.hasWeight) {
+                        const weight = Math.max(0, parseFloat(document.getElementById(`${ex.id}-s${s}-w`).value) || 0);
+                        return { weight, reps };
+                    } else {
+                        return { reps };
+                    }
+                });
+
+                const totalReps = sets.reduce((sum, s) => sum + s.reps, 0);
+                const totalVolume = ex.hasWeight
+                    ? Math.round(sets.reduce((sum, s) => sum + (s.weight * s.reps), 0) * 10) / 10
+                    : 0;
+
+                if (isDone && ex.hasWeight) {
+                    totalVolumeAll += totalVolume;
+                }
+
+                exercisesResult[ex.id] = {
+                    name: ex.name,
+                    category: ex.category,
+                    hasWeight: ex.hasWeight,
+                    done: isDone,
+                    sets,
+                    totalReps,
+                    totalVolume
+                };
+            });
+
+            totalVolumeAll = Math.round(totalVolumeAll * 10) / 10;
+            const stretches = Array.from(document.querySelectorAll('input[name="stretch"]:checked')).map(cb => cb.value);
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const recordObj = {
+                id: editingRecordId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                studentId,
+                name: studentName,
+                instrument,
+                spotter,
+                date,
+                savedTime: timeStr,
+                overallRpe,
+                notes,
+                completedCount,
+                totalVolumeAll,
+                stretches,
+                exercises: exercisesResult,
+                syncedToSheet: false
+            };
+
+            const uploadRes = await postRecordToGoogleSheet(recordObj);
+            if (uploadRes.ok) {
+                recordObj.syncedToSheet = true;
+            }
+
+            let records = getSavedRecords();
+            if (editingRecordId) {
+                const idx = records.findIndex(r => r.id === editingRecordId);
+                if (idx !== -1) {
+                    records[idx] = recordObj;
+                } else {
+                    records.unshift(recordObj);
+                }
+            } else {
+                records.unshift(recordObj);
+            }
+
+            setSavedRecords(records);
+            editingRecordId = null;
+            document.getElementById('editing-indicator').classList.add('hidden');
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origBtnHtml;
+            }
+
+            if (uploadRes.ok) {
+                showToast(`✅ ${studentName} 的紀錄已成功上傳至 Google Sheet！`, 'success');
+            } else if (uploadRes.reason === 'no_url') {
+                showToast(`已儲存於本機（尚未設定 Google 試算表網址，無法雲端同步）`, 'warning');
+            } else {
+                showToast(`本機已儲存，但 Google Sheet 上傳失敗，可稍後點擊「重新上傳」`, 'error');
+            }
+
+            renderRecordsList();
+            updateDashboardStats();
+            scrollToRecords();
+        }
+
+        async function retryUploadRecordToSheet(recordId) {
+            const webhookUrl = getGasWebhookUrl();
+            if (!webhookUrl) {
+                openSheetSettingsModal();
+                showToast('請先設定 Google 試算表網址再上傳！', 'warning');
+                return;
+            }
+
+            const records = getSavedRecords();
+            const idx = records.findIndex(r => r.id === recordId);
+            if (idx === -1) return;
+
+            showToast(`正在上傳 ${records[idx].name} 的紀錄至 Google Sheet...`, 'info');
+            const res = await postRecordToGoogleSheet(records[idx]);
+            if (res.ok) {
+                records[idx].syncedToSheet = true;
+                setSavedRecords(records);
+                renderRecordsList();
+                showToast(`✅ ${records[idx].name} 已成功上傳至 Google Sheet！`, 'success');
+            } else {
+                showToast('上傳失敗，請確認網路連線或試算表權限設定', 'error');
+            }
+        }
+
+        function resetForm() {
+            editingRecordId = null;
+            document.getElementById('editing-indicator').classList.add('hidden');
+            document.getElementById('student-id').value = '';
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-spotter').value = '';
+            document.getElementById('session-notes').value = '';
+            document.getElementById('overall-rpe').value = 7;
+            updateOverallRpeDisplay(7);
+            setTodayDate();
+
+            EXERCISES.forEach(ex => {
+                const cb = document.getElementById(`${ex.id}-done`);
+                if (cb) {
+                    cb.checked = true;
+                    toggleCardDoneState(ex.id);
+                }
+                [1, 2, 3].forEach(s => {
+                    document.getElementById(`${ex.id}-s${s}-r`).value = ex.defaultReps;
+                    if (ex.hasWeight) {
+                        document.getElementById(`${ex.id}-s${s}-w`).value = ex.defaultWeight;
+                    }
+                });
+                updateExerciseSummary(ex.id);
+            });
+
+            document.querySelectorAll('input[name="stretch"]').forEach(cb => cb.checked = true);
+            showToast('表單已重置為預設值', 'info');
+        }
+
+        function loadRecordForEdit(recordId) {
+            const records = getSavedRecords();
+            const rec = records.find(r => r.id === recordId);
+            if (!rec) return;
+
+            editingRecordId = rec.id;
+            document.getElementById('editing-indicator').classList.remove('hidden');
+            document.getElementById('student-id').value = rec.studentId || '';
+            document.getElementById('student-name').value = rec.name || '';
+            document.getElementById('student-instrument').value = rec.instrument || '鋼琴/鍵盤';
+            document.getElementById('student-spotter').value = rec.spotter || '';
+            document.getElementById('workout-date').value = rec.date || '';
+            document.getElementById('overall-rpe').value = rec.overallRpe || 7;
+            updateOverallRpeDisplay(rec.overallRpe || 7);
+            document.getElementById('session-notes').value = rec.notes || '';
+
+            EXERCISES.forEach(ex => {
+                const savedEx = rec.exercises && rec.exercises[ex.id];
+                const cb = document.getElementById(`${ex.id}-done`);
+                if (cb) {
+                    cb.checked = savedEx ? Boolean(savedEx.done) : false;
+                    toggleCardDoneState(ex.id);
+                }
+                [1, 2, 3].forEach((s, i) => {
+                    const setObj = savedEx && savedEx.sets && savedEx.sets[i];
+                    document.getElementById(`${ex.id}-s${s}-r`).value = setObj ? setObj.reps : ex.defaultReps;
+                    if (ex.hasWeight) {
+                        document.getElementById(`${ex.id}-s${s}-w`).value = setObj ? setObj.weight : ex.defaultWeight;
+                    }
+                });
+                updateExerciseSummary(ex.id);
+            });
+
+            const savedStretches = rec.stretches || [];
+            document.querySelectorAll('input[name="stretch"]').forEach(cb => {
+                cb.checked = savedStretches.includes(cb.value);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`已載入「${rec.name}」的紀錄供修改`, 'info');
+        }
+
+        function deleteSingleRecord(recordId) {
+            const records = getSavedRecords();
+            const target = records.find(r => r.id === recordId);
+            const updated = records.filter(r => r.id !== recordId);
+            setSavedRecords(updated);
+            if (editingRecordId === recordId) {
+                editingRecordId = null;
+                document.getElementById('editing-indicator').classList.add('hidden');
+            }
+            renderRecordsList();
+            updateDashboardStats();
+            showToast(`已刪除 ${target ? target.name : ''} 的本機紀錄`, 'info');
+        }
+
+        function handleClearAllClick() {
+            const btn = document.getElementById('clear-all-btn');
+            const records = getSavedRecords();
+            if (records.length === 0) {
+                showToast('目前沒有任何可清空的本機紀錄', 'info');
+                return;
+            }
+
+            if (!clearConfirmArmed) {
+                clearConfirmArmed = true;
+                btn.textContent = '⚠️ 確定清空全部本機紀錄？（再按一次確認）';
+                btn.className = 'px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition';
+                clearConfirmTimer = setTimeout(() => {
+                    clearConfirmArmed = false;
+                    btn.textContent = '🗑️ 清空本機紀錄';
+                    btn.className = 'px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition';
+                }, 4000);
+            } else {
+                clearTimeout(clearConfirmTimer);
+                clearConfirmArmed = false;
+                setSavedRecords([]);
+                renderRecordsList();
+                updateDashboardStats();
+                btn.textContent = '🗑️ 清空本機紀錄';
+                btn.className = 'px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition';
+                showToast('已清空所有本機課堂紀錄', 'success');
+            }
+        }
+
+        // ==========================================
+        // 5. 渲染紀錄總表、統計數據與 CSV 備份匯出
+        // ==========================================
+        function renderRecordsList() {
+            const listEl = document.getElementById('records-list');
+            const searchVal = (document.getElementById('record-search').value || '').trim().toLowerCase();
+            const records = getSavedRecords();
+
+            const filtered = records.filter(rec => {
+                if (!searchVal) return true;
+                const haystack = `${rec.studentId} ${rec.name} ${rec.instrument} ${rec.spotter || ''}`.toLowerCase();
+                return haystack.includes(searchVal);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
+                        <div class="text-3xl mb-2">🏋️‍♀️🎵</div>
+                        <div class="text-sm font-bold text-slate-700">${records.length === 0 ? '目前尚未儲存任何課堂練習紀錄' : '找不到符合搜尋條件的紀錄'}</div>
+                        <div class="text-xs text-slate-500 mt-1">請在上方填寫基本資料與訓練數據後，點擊「儲存並上傳至 Google Sheet」</div>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(rec => {
+                const renderCategoryItems = (catId) => {
+                    return EXERCISES.filter(e => e.category === catId).map(ex => {
+                        const d = rec.exercises && rec.exercises[ex.id];
+                        if (!d || !d.done) {
+                            return `<div class="text-xs text-slate-400 flex justify-between"><span>${ex.name}</span><span>未操作</span></div>`;
+                        }
+                        if (ex.hasWeight) {
+                            const setsText = d.sets.map(s => `${s.weight}kg×${s.reps}`).join(' / ');
+                            return `
+                                <div class="text-xs flex flex-wrap justify-between gap-1 py-0.5">
+                                    <span class="font-bold text-slate-800">${ex.name}</span>
+                                    <span class="text-slate-600">${setsText} <strong class="text-indigo-700">(${d.totalVolume}kg)</strong></span>
+                                </div>
+                            `;
+                        } else {
+                            const setsText = d.sets.map(s => `${s.reps}下`).join(' / ');
+                            return `
+                                <div class="text-xs flex flex-wrap justify-between gap-1 py-0.5">
+                                    <span class="font-bold text-slate-800">${ex.name}</span>
+                                    <span class="text-slate-600">${setsText} <strong class="text-emerald-700">(共${d.totalReps}下)</strong></span>
+                                </div>
+                            `;
+                        }
+                    }).join('');
+                };
+
+                const calcTotalVol = typeof rec.totalVolumeAll === 'number'
+                    ? rec.totalVolumeAll
+                    : Math.round(EXERCISES.reduce((acc, ex) => {
+                        const d = rec.exercises && rec.exercises[ex.id];
+                        return acc + (d && d.done && ex.hasWeight ? (d.totalVolume || 0) : 0);
+                    }, 0) * 10) / 10;
+
+                const displaySpotter = rec.spotter || '無';
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white transition shadow-2xs space-y-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="text-base font-black text-slate-900">${rec.name}</span>
+                                <span class="text-xs font-bold text-slate-500">(${rec.studentId})</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">🎵 ${rec.instrument}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">🛡️ 確保者：${displaySpotter}</span>
+                                ${rec.syncedToSheet
+                                    ? `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">☁️ 已上傳試算表</span>`
+                                    : `<span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">⏳ 尚未上傳試算表</span>`
+                                }
+                            </div>
+                            <div class="flex items-center flex-wrap gap-2 text-xs font-semibold text-slate-500">
+                                <span>📅 ${rec.date} ${rec.savedTime || ''}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-extrabold">總訓練量 ${calcTotalVol} kg</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 font-extrabold">完成 ${rec.completedCount}/10 項</span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold">RPE ${rec.overallRpe}</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                            <div class="bg-white p-3 rounded-xl border border-slate-200/70 space-y-1">
+                                <div class="text-[11px] font-black text-indigo-700 uppercase tracking-wider mb-1">1. 上肢肌力</div>
+                                ${renderCategoryItems('upper')}
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200/70 space-y-1">
+                                <div class="text-[11px] font-black text-amber-700 uppercase tracking-wider mb-1">2. 下肢肌力</div>
+                                ${renderCategoryItems('lower')}
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200/70 space-y-1">
+                                <div class="text-[11px] font-black text-emerald-700 uppercase tracking-wider mb-1">3. 核心與全身穩定</div>
+                                ${renderCategoryItems('core')}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-xs">
+                            <div class="text-slate-600 space-y-0.5">
+                                <div><span class="font-bold text-slate-700">伸展完成：</span>${rec.stretches && rec.stretches.length ? rec.stretches.join('、') : '無勾選'}</div>
+                                ${rec.notes ? `<div><span class="font-bold text-slate-700">課堂回饋：</span>${rec.notes}</div>` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button type="button" onclick="retryUploadRecordToSheet('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition flex items-center gap-1 shadow-sm">
+                                    <span>☁️ ${rec.syncedToSheet ? '再次上傳試算表' : '立即上傳至試算表'}</span>
+                                </button>
+                                <button type="button" onclick="loadRecordForEdit('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold transition">
+                                    載入編輯
+                                </button>
+                                <button type="button" onclick="deleteSingleRecord('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold transition">
+                                    刪除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function fallbackCopyText(text, successMsg) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.top = '-9999px';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                if (ok) {
+                    showToast(successMsg, 'success');
+                } else {
+                    showToast('複製失敗，請手動選取複製', 'error');
+                }
+            } catch (err) {
+                console.error('複製失敗:', err);
+                showToast('瀏覽器不支援自動複製', 'error');
+            }
+        }
+
+        function exportAllRecordsCSV() {
+            const records = getSavedRecords();
+            if (records.length === 0) {
+                showToast('目前沒有本機紀錄可以匯出！', 'warning');
+                return;
+            }
+
+            const headers = [
+                '上課日期', '儲存時間', '學號', '姓名', '主修樂器', '確保者',
+                '整體RPE', '完成動作數',
+                '二頭彎舉_明細', '二頭彎舉_總量(kg)',
+                '肩推_明細', '肩推_總量(kg)',
+                '握推_明細', '握推_總量(kg)',
+                '滑輪下拉_明細', '滑輪下拉_總量(kg)',
+                '三頭肌_明細', '三頭肌_總量(kg)',
+                '深蹲_明細', '深蹲_總量(kg)',
+                '股四頭肌器械_明細', '股四頭肌器械_總量(kg)',
+                '二頭肌器械_明細', '二頭肌器械_總量(kg)',
+                '腹肌器械_明細', '腹肌器械_總次數',
+                '背肌器械_明細', '背肌器械_總次數',
+                '上下肢總訓練量(kg)', '課後伸展項目', '課堂心得回饋'
+            ];
+
+            const escapeCsv = (val) => {
+                const str = String(val ?? '');
+                if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            };
+
+            const rows = records.map(rec => buildSheetRowArray(rec));
+
+            const csvContent = '\uFEFF' + [
+                headers.map(escapeCsv).join(','),
+                ...rows.map(r => r.map(escapeCsv).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const todayStr = document.getElementById('workout-date').value || 'export';
+            link.href = url;
+            link.download = `音樂系重訓課堂紀錄_${todayStr}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`已成功匯出 ${records.length} 筆 CSV 備份檔案！`, 'success');
+        }
+
+        function updateDashboardStats() {
+            const records = getSavedRecords();
+            const count = records.length;
+
+            document.getElementById('header-record-badge').textContent = count;
+            document.getElementById('stat-total-students').textContent = count;
+
+            if (count === 0) {
+                document.getElementById('stat-avg-rpe').textContent = '-';
+                document.getElementById('stat-avg-exercises').textContent = '-';
+                document.getElementById('stat-stretch-rate').textContent = '-';
+                return;
+            }
+
+            const avgRpe = (records.reduce((s, r) => s + (Number(r.overallRpe) || 0), 0) / count).toFixed(1);
+            const avgEx = (records.reduce((s, r) => s + (Number(r.completedCount) || 0), 0) / count).toFixed(1);
+            const stretchedCount = records.filter(r => r.stretches && r.stretches.length > 0).length;
+            const stretchRate = Math.round((stretchedCount / count) * 100);
+
+            document.getElementById('stat-avg-rpe').textContent = avgRpe;
+            document.getElementById('stat-avg-exercises').textContent = avgEx;
+            document.getElementById('stat-stretch-rate').textContent = stretchRate;
+        }
+
+        function scrollToRecords() {
+            const el = document.getElementById('records-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                warning: 'bg-amber-500 text-slate-950 border-amber-400',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold transition-all duration-300 transform -translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('-translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('-translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
